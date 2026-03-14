@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sean Tayarat — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f0;--fg:#0a0a0a;--fg2:#4a4a4a;--fg3:#8a8a8a;--surface:#fff;--surface2:#eeeee9;--border:#d4d4cf;--inv:#fafafa;--green:#15803d;--green-l:#dcfce7;--red:#b91c1c;--red-l:#fee2e2;--blue:#1d4ed8;--blue-l:#dbeafe;--amber:#c2410c;--amber-l:#ffedd5;--font:'DM Sans',sans-serif;--mono:'DM Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{font-family:var(--font);background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased}::selection{background:var(--fg);color:var(--inv)}
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+@media(max-width:800px){.shell{grid-template-columns:1fr}.sidebar{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;z-index:100;padding:0;border-top:1px solid #333}.sidebar-header,.sidebar-footer{display:none}.sidebar-nav{display:flex;flex-direction:row;width:100%}.sidebar-nav button{flex:1;padding:14px 8px;font-size:10px;border-left:none!important}.main{padding-bottom:80px}}
+.sidebar{background:var(--fg);color:var(--inv);padding:32px 0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow-y:auto}
+.sidebar-header{padding:0 24px 32px;border-bottom:1px solid #222}.sidebar-name{font-size:16px;font-weight:700;letter-spacing:-.3px;margin-bottom:2px}.sidebar-role{font-size:11px;color:#888;letter-spacing:.5px}
+.sidebar-nav{padding:16px 0;flex:1}.sidebar-nav button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 24px;font-size:13px;font-weight:500;font-family:var(--font);color:#888;background:transparent;border:none;border-left:3px solid transparent;cursor:pointer;transition:all .15s;text-align:left}.sidebar-nav button:hover{color:#ccc;background:#151515}.sidebar-nav button.active{color:#fff;background:#181818;border-left-color:#fff}.sidebar-nav button .ico{font-size:16px;width:20px;text-align:center}
+.sidebar-footer{padding:16px 24px;border-top:1px solid #222}.sidebar-footer-text{font-size:10px;color:#555;letter-spacing:.5px;text-transform:uppercase}
+.main{padding:32px 40px;overflow-y:auto}@media(max-width:800px){.main{padding:20px 16px}}
+.page{display:none}.page.active{display:block}
+.page-title{font-size:24px;font-weight:700;letter-spacing:-.5px;margin-bottom:4px}.page-sub{font-size:13px;color:var(--fg3);margin-bottom:28px}
+.card{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:12px}.card-title{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--fg3);margin-bottom:14px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:800px){.grid-2,.grid-5{grid-template-columns:1fr 1fr}}@media(max-width:500px){.grid-5{grid-template-columns:repeat(3,1fr)}}
+.stat-card{background:var(--surface);border:1px solid var(--border);padding:16px;text-align:center}.stat-val{font-size:22px;font-weight:700;font-family:var(--mono);letter-spacing:-1px}.stat-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--fg3);margin-top:4px}
+.badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px}
+.badge-gu{background:var(--surface2);color:var(--fg2)}.badge-nn{background:var(--fg);color:var(--inv)}.badge-bf{background:var(--amber-l);color:var(--amber)}.badge-life{background:var(--blue-l);color:var(--blue)}.badge-learn{background:var(--green-l);color:var(--green)}.badge-review{background:var(--red-l);color:var(--red)}
+.badge-halten{background:var(--fg);color:var(--inv)}.badge-aufbauen{background:var(--green);color:#fff}.badge-pausiert{background:var(--amber-l);color:var(--amber)}.badge-warten{background:var(--surface2);color:var(--fg3)}
+.week-table{width:100%;border-collapse:collapse;font-size:13px}.week-table th{text-align:left;font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--fg3);padding:8px 12px;border-bottom:2px solid var(--fg)}.week-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}.week-table tr:hover td{background:var(--surface2)}.day-divider td{padding:14px 12px 8px;font-weight:700;font-size:12px;letter-spacing:1px;text-transform:uppercase;background:var(--surface2)!important;border-bottom:1px solid var(--border)}.time-cell{font-family:var(--mono);font-size:12px;color:var(--fg2);white-space:nowrap}
+.phase-card{background:var(--surface);border:1px solid var(--border);margin-bottom:12px;overflow:hidden}
+.phase-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;cursor:pointer;transition:background .15s;user-select:none}.phase-head:hover{background:var(--surface2)}.phase-head.active{background:var(--fg);color:var(--inv)}.phase-head.active .phase-pct,.phase-head.active .phase-title{color:#aaa}
+.phase-left{display:flex;align-items:center;gap:14px}.phase-num{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-family:var(--mono);border:2px solid currentColor}.phase-head.active .phase-num{border-color:#fff}.phase-week{font-size:14px;font-weight:700}.phase-title{font-size:12px;color:var(--fg3)}.phase-right{display:flex;align-items:center;gap:16px}.phase-pct{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--fg3)}.phase-arrow{font-size:16px;transition:transform .2s}.phase-head.active .phase-arrow{transform:rotate(180deg)}
+.phase-body{display:none;padding:20px;border-top:1px solid var(--border)}.phase-body.open{display:block}
+.task{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer;user-select:none}.task:last-of-type{border-bottom:none}.task-box{width:20px;height:20px;border:2px solid var(--fg);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s;margin-top:1px}.task-box.done{background:var(--fg)}.task-box svg{display:none}.task-box.done svg{display:block}.task-text{font-size:14px;line-height:1.5}.task-text.done{text-decoration:line-through;color:var(--fg3)}
+.deliverable{margin-top:16px;padding:14px 16px;background:var(--surface2);border-left:3px solid var(--fg);font-size:13px;line-height:1.5}.deliverable strong{display:block;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--fg3);margin-bottom:4px}
+.progress-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:28px}.progress-bar{height:6px;background:var(--border);margin-bottom:8px;overflow:hidden}.progress-fill{height:100%;background:var(--fg);transition:width .4s}.progress-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--fg3);text-align:center}
+.project{background:var(--surface);border:1px solid var(--border);margin-bottom:8px;cursor:pointer;transition:border-color .15s}.project:hover{border-color:var(--fg)}.project-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px}.project-left{display:flex;align-items:center;gap:12px}.project-name{font-size:15px;font-weight:700}.project-score{font-size:20px;font-weight:700;font-family:var(--mono);letter-spacing:-.5px}.project-bar{height:4px;background:var(--border);margin:0 20px}.project-bar-fill{height:100%;background:var(--fg);transition:width .5s}
+.project-detail{display:none;padding:16px 20px;border-top:1px solid var(--border)}.project-detail.open{display:block}.criteria-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}.criteria-name{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--fg3);margin-bottom:6px;text-align:center}.dots{display:flex;gap:3px;justify-content:center}.dot{width:10px;height:10px;border:1.5px solid var(--fg)}.dot.on{background:var(--fg)}.project-note{font-size:13px;color:var(--fg2);line-height:1.6;padding-top:12px;border-top:1px solid var(--border)}
+.fin-big{font-size:32px;font-weight:700;font-family:var(--mono);letter-spacing:-2px}.fin-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}.fin-row:last-child{border-bottom:none}.fin-label{color:var(--fg2)}.fin-val{font-family:var(--mono);font-weight:600}.fin-green{color:var(--green)}.fin-red{color:var(--red)}
+.alloc-bar{display:flex;height:10px;gap:2px;margin:12px 0 8px}.alloc-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--fg2)}.alloc-legend span{display:flex;align-items:center;gap:5px}.alloc-dot{width:8px;height:8px;flex-shrink:0;display:inline-block}
+.target-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border);font-size:13px}.target-row:last-child{border-bottom:none}.target-name{min-width:130px;font-weight:600}.target-track{flex:1;height:6px;background:var(--border)}.target-fill{height:100%;background:var(--fg);transition:width .4s}.target-val{font-family:var(--mono);font-size:12px;min-width:90px;text-align:right}
+.slider-group{margin-bottom:18px}.slider-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.slider-label{font-size:13px;font-weight:600}.slider-val{font-family:var(--mono);font-size:14px;font-weight:600}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--border);outline:none;cursor:pointer}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:var(--fg);cursor:pointer}input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--fg);border:none;cursor:pointer}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:24px}.ov-card{background:var(--surface);border:1px solid var(--border);padding:18px}.ov-val{font-size:26px;font-weight:700;font-family:var(--mono);letter-spacing:-1px}.ov-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--fg3);margin-top:4px}.ov-sub{font-size:11px;color:var(--fg3);margin-top:2px}
+.fazit{border:2px solid var(--fg);padding:24px;margin-top:24px;background:var(--surface)}.fazit h3{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px}.fazit-line{font-size:14px;line-height:1.7;padding:8px 0;border-bottom:1px solid var(--border)}.fazit-line:last-child{border-bottom:none}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}.card,.phase-card,.project,.stat-card,.ov-card{animation:fadeIn .3s ease forwards}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="sidebar">
+<div class="sidebar-header"><div class="sidebar-name">Sean Tayarat</div><div class="sidebar-role">Creative Producer & Entrepreneur</div></div>
+<div class="sidebar-nav">
+<button class="active" onclick="go('overview',this)"><span class="ico">◉</span> Übersicht</button>
+<button onclick="go('week',this)"><span class="ico">▦</span> Wochenplan</button>
+<button onclick="go('roadmap',this)"><span class="ico">◈</span> Roadmap</button>
+<button onclick="go('matrix',this)"><span class="ico">◆</span> Prioritäten</button>
+<button onclick="go('finance',this)"><span class="ico">◇</span> Finanzen</button>
+</div>
+<div class="sidebar-footer"><div class="sidebar-footer-text">März 2026</div></div>
+</nav>
+<div class="main">
+
+<div id="p-overview" class="page active">
+<div class="page-title">Dashboard</div><div class="page-sub">Dein Command Center — alles auf einen Blick.</div>
+<div class="ov-grid">
+<div class="ov-card"><div class="ov-val fin-green">2.900€</div><div class="ov-label">Netto / Monat</div><div class="ov-sub">Gen-Up 2.400€ + BF 500€</div></div>
+<div class="ov-card"><div class="ov-val">~55h</div><div class="ov-label">Arbeit / Woche</div><div class="ov-sub">40h GU + 12h NN + 3h BF</div></div>
+<div class="ov-card"><div class="ov-val">7.171€</div><div class="ov-label">Portfolio</div><div class="ov-sub">ETFs, Aktien, Krypto</div></div>
+<div class="ov-card"><div class="ov-val">3.353€</div><div class="ov-label">Liquide Mittel</div><div class="ov-sub">Tagesgeld + Konten</div></div>
+</div>
+<div class="card"><div class="card-title">Aktive Projekte</div>
+<div class="fin-row"><div><strong>Gen-Up</strong> <span style="color:var(--fg3);font-size:12px;margin-left:8px">Creative Producer</span></div><div style="display:flex;gap:8px;align-items:center"><span class="badge badge-halten">Halten</span><span style="font-family:var(--mono);font-size:13px">40h/W</span></div></div>
+<div class="fin-row"><div><strong>Blaulicht Finance</strong> <span style="color:var(--fg3);font-size:12px;margin-left:8px">Social Media Manager</span></div><div style="display:flex;gap:8px;align-items:center"><span class="badge badge-halten">Halten</span><span style="font-family:var(--mono);font-size:13px">3h/W</span></div></div>
+<div class="fin-row"><div><strong>Nouis Nouis</strong> <span style="color:var(--fg3);font-size:12px;margin-left:8px">Upcycling Furniture mit Hieu</span></div><div style="display:flex;gap:8px;align-items:center"><span class="badge badge-aufbauen">Aufbauen</span><span style="font-family:var(--mono);font-size:13px">12h/W</span></div></div>
+<div class="fin-row"><div><strong>SHIFTY</strong> <span style="color:var(--fg3);font-size:12px;margin-left:8px">Basketball Streetwear Brand</span></div><div style="display:flex;gap:8px;align-items:center"><span class="badge badge-pausiert">Pausiert</span><span style="font-family:var(--mono);font-size:13px;color:var(--fg3)">0h/W</span></div></div>
+</div>
+<div class="card"><div class="card-title">Ziele & Fortschritt</div>
+<div class="target-row"><span class="target-name">Notgroschen 5.000€</span><div class="target-track"><div class="target-fill" style="width:46%"></div></div><span class="target-val">2.300 / 5.000</span></div>
+<div class="target-row"><span class="target-name">Portfolio 10.000€</span><div class="target-track"><div class="target-fill" style="width:71.7%"></div></div><span class="target-val">7.171 / 10.000</span></div>
+<div class="target-row"><span class="target-name">Thailand Mai 2026</span><div class="target-track"><div class="target-fill" style="width:0%"></div></div><span class="target-val">0 / 2.000</span></div>
+<div class="target-row"><span class="target-name">Nouis Nouis Roadmap</span><div class="target-track"><div class="target-fill" id="ov-rm" style="width:0%"></div></div><span class="target-val" id="ov-rv">0%</span></div>
+</div>
+<div class="card"><div class="card-title">Heutiger Plan (Samstag)</div>
+<div class="fin-row"><span class="time-cell" style="min-width:110px">09:00–13:00</span><span style="flex:1">Nouis Nouis: Hauptblock (Produktion, Fotoshoot)</span><span class="badge badge-nn">NN</span></div>
+<div class="fin-row"><span class="time-cell" style="min-width:110px">13:00–14:00</span><span style="flex:1">Blaulicht Finance: Wochenplanung</span><span class="badge badge-bf">BF</span></div>
+<div class="fin-row"><span class="time-cell" style="min-width:110px">14:00+</span><span style="flex:1">Freizeit / Persönliches</span><span class="badge badge-life">LIFE</span></div>
+</div>
+</div>
+
+<div id="p-week" class="page">
+<div class="page-title">Wochenplan</div><div class="page-sub">Dein Zeitblock-System — jede Stunde zählt.</div>
+<div class="grid-5" style="margin-bottom:24px"><div class="stat-card"><div class="stat-val">40h</div><div class="stat-label">Gen-Up</div></div><div class="stat-card"><div class="stat-val">~12h</div><div class="stat-label">Nouis Nouis</div></div><div class="stat-card"><div class="stat-val">~2.5h</div><div class="stat-label">Blaulicht</div></div><div class="stat-card"><div class="stat-val">~5h</div><div class="stat-label">Gym</div></div><div class="stat-card"><div class="stat-val">~1h</div><div class="stat-label">Lernen</div></div></div>
+<div class="card" style="overflow-x:auto"><table class="week-table" id="wt"></table></div>
+<div class="card" style="margin-top:16px"><div class="card-title">Grundprinzipien</div><div style="font-size:14px;line-height:1.8">
+<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong>Timeboxing statt To-Do-Listen.</strong> Wenn etwas keinen festen Slot hat, passiert es nicht.</div>
+<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong>Energy Management.</strong> Kreative Arbeit morgens, Routine abends.</div>
+<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong>Batch Days.</strong> Nouis Nouis bekommt geblockte Tage, nicht 30min hier und da.</div>
+<div style="padding:8px 0"><strong>Weekly Review.</strong> Sonntag 30 Minuten: Was lief, was nicht, was wird anders.</div>
+</div></div>
+</div>
+
+<div id="p-roadmap" class="page">
+<div class="page-title">Nouis Nouis — Roadmap</div><div class="page-sub">8-Wochen Aufbauplan. Von Idee zu erstem Cashflow.</div>
+<div class="progress-row" id="pr"></div><div id="ph"></div>
+</div>
+
+<div id="p-matrix" class="page">
+<div class="page-title">Projekt-Prioritäten</div><div class="page-sub">Gewichtet: Cashflow (3x), Zeit (2x), Skill (1.5x), Skala (1x), Spaß (1x).</div>
+<div id="pl"></div>
+<div class="fazit"><h3>Fazit</h3>
+<div class="fazit-line"><strong>Prio 1 — Nicht anfassen:</strong> Gen-Up + Blaulicht Finance. Laufen lassen, liefern.</div>
+<div class="fazit-line"><strong>Prio 2 — Voller Fokus:</strong> Nouis Nouis. In 8 Wochen zeigt sich ob es ein Business wird.</div>
+<div class="fazit-line"><strong>Prio 3 — Bewusst pausiert:</strong> SHIFTY, KI-Consulting, Agentur. Jede Stunde hier fehlt bei NN.</div>
+</div></div>
+
+<div id="p-finance" class="page">
+<div class="page-title">Finanzplaner</div><div class="page-sub">Einkommen, Portfolio, Sparziele und Projektionen.</div>
+<div class="grid-2" style="margin-bottom:12px">
+<div class="card"><div class="card-title">Monatliches Einkommen</div><div class="fin-big fin-green">2.900€</div><div style="font-size:12px;color:var(--fg3);margin-bottom:16px">Netto (Gen-Up + Blaulicht)</div>
+<div class="fin-row"><span class="fin-label">Gen-Up (netto)</span><span class="fin-val fin-green">+2.400€</span></div>
+<div class="fin-row"><span class="fin-label">Blaulicht Finance</span><span class="fin-val fin-green">+500€</span></div></div>
+<div class="card"><div class="card-title">Portfolio (7.171€)</div>
+<div class="alloc-bar"><div style="width:84%;background:#0a0a0a"></div><div style="width:4%;background:#555"></div><div style="width:3%;background:#888"></div><div style="width:9%;background:#bbb"></div></div>
+<div class="alloc-legend" style="margin-bottom:14px"><span><span class="alloc-dot" style="background:#0a0a0a"></span> ETFs 6.020€</span><span><span class="alloc-dot" style="background:#555"></span> Silber 260€</span><span><span class="alloc-dot" style="background:#888"></span> Aktien 218€</span><span><span class="alloc-dot" style="background:#bbb"></span> Krypto 670€</span></div>
+<div class="fin-row"><span class="fin-label">S&P 500 ETF</span><span class="fin-val">5.467€</span></div>
+<div class="fin-row"><span class="fin-label">Emerging Markets</span><span class="fin-val">553€</span></div>
+<div class="fin-row"><span class="fin-label">Silber</span><span class="fin-val">260€</span></div>
+<div class="fin-row"><span class="fin-label">RocketLab / AST / Apple / NVDA</span><span class="fin-val">218€</span></div>
+<div class="fin-row"><span class="fin-label">BTC + ETH + XRP</span><span class="fin-val">670€</span></div>
+</div></div>
+<div class="grid-2" style="margin-bottom:12px">
+<div class="card"><div class="card-title">Liquide Mittel</div>
+<div class="fin-row"><span class="fin-label">Tagesgeld (Notgroschen)</span><span class="fin-val">2.300€</span></div>
+<div class="fin-row"><span class="fin-label">Privatkonto</span><span class="fin-val">553€</span></div>
+<div class="fin-row"><span class="fin-label">Business-Konto</span><span class="fin-val">500€</span></div>
+<div class="fin-row" style="border-top:2px solid var(--fg);margin-top:4px;padding-top:12px"><span style="font-weight:700">Gesamt liquide</span><span class="fin-val" style="font-size:16px;font-weight:700">3.353€</span></div></div>
+<div class="card"><div class="card-title">SHIFTY — Investiert</div><div class="fin-big">3.500€</div><div style="font-size:12px;color:var(--fg3);margin-bottom:16px">~60 Sales bisher</div>
+<div class="fin-row"><span class="fin-label">Pants auf Lager</span><span class="fin-val">38 Stk.</span></div>
+<div class="fin-row"><span class="fin-label">Socken auf Lager</span><span class="fin-val">120 Stk.</span></div>
+<div class="fin-row"><span class="fin-label">Mesh Shorts auf Lager</span><span class="fin-val">40 Stk.</span></div>
+<div class="fin-row"><span class="fin-label">Status</span><span class="badge badge-pausiert">Pausiert</span></div></div></div>
+<div class="card" style="border:2px solid var(--fg)"><div class="card-title">Interaktiver Sparrechner</div>
+<div class="grid-2" style="gap:32px"><div>
+<div class="slider-group"><div class="slider-top"><span class="slider-label">Monatliche Ausgaben</span><span class="slider-val" id="sv-e">1.800€</span></div><input type="range" id="sl-e" min="1200" max="2500" value="1800" step="50" oninput="calc()"></div>
+<div class="slider-group"><div class="slider-top"><span class="slider-label">Sparrate ETF</span><span class="slider-val" id="sv-t">200€</span></div><input type="range" id="sl-t" min="0" max="800" value="200" step="25" oninput="calc()"></div>
+<div class="slider-group"><div class="slider-top"><span class="slider-label">Notgroschen-Aufbau</span><span class="slider-val" id="sv-m">200€</span></div><input type="range" id="sl-m" min="0" max="500" value="200" step="25" oninput="calc()"></div>
+<div class="slider-group"><div class="slider-top"><span class="slider-label">Thailand-Sparen</span><span class="slider-val" id="sv-h">150€</span></div><input type="range" id="sl-h" min="0" max="500" value="150" step="25" oninput="calc()"></div>
+<div id="fr" style="padding:14px 0;border-top:2px solid var(--fg);margin-top:8px;font-size:14px"></div>
+<div id="fb" style="margin-top:12px"></div>
+</div><div>
+<div class="card-title" style="margin-top:0">Projektionen</div><div id="fp"></div>
+</div></div></div>
+<div class="card" style="margin-top:12px"><div class="card-title">Sparziele Tracker</div>
+<div class="target-row"><span class="target-name">Notgroschen 5.000€</span><div class="target-track"><div class="target-fill" style="width:46%"></div></div><span class="target-val">2.300 / 5.000</span></div>
+<div class="target-row"><span class="target-name">Thailand Mai 2026</span><div class="target-track"><div class="target-fill" style="width:0%"></div></div><span class="target-val">0 / 2.000</span></div>
+<div class="target-row"><span class="target-name">Portfolio 10.000€</span><div class="target-track"><div class="target-fill" style="width:71.7%"></div></div><span class="target-val">7.171 / 10.000</span></div>
+<div class="target-row"><span class="target-name">Erste Immobilie EK</span><div class="target-track"><div class="target-fill" style="width:7%"></div></div><span class="target-val">3.353 / 50.000</span></div>
+</div>
+</div>
+
+</div></div>
+
+<script>
+const W=[{day:"Montag",b:[{t:"08:00–17:00",k:"Gen-Up (Vollzeit)",c:"gu"},{t:"17:30–18:30",k:"Gym / Sport",c:"life"},{t:"19:00–20:00",k:"Nouis Nouis: Admin & Planung",c:"nn"},{t:"20:00–20:30",k:"Blaulicht Finance: Content-Check",c:"bf"}]},{day:"Dienstag",b:[{t:"08:00–17:00",k:"Gen-Up (Vollzeit)",c:"gu"},{t:"17:30–18:30",k:"Gym / Sport",c:"life"},{t:"19:00–21:00",k:"Nouis Nouis: Hands-on (Möbel / Sourcing / Content)",c:"nn"}]},{day:"Mittwoch",b:[{t:"08:00–17:00",k:"Gen-Up (Vollzeit)",c:"gu"},{t:"17:30–18:30",k:"Gym / Sport",c:"life"},{t:"19:00–20:00",k:"Lernen / Skill Building (Blender, Coding etc.)",c:"learn"},{t:"20:00–20:30",k:"Blaulicht Finance: Posting / Scheduling",c:"bf"}]},{day:"Donnerstag",b:[{t:"08:00–17:00",k:"Gen-Up (Vollzeit)",c:"gu"},{t:"17:30–18:30",k:"Gym / Sport",c:"life"},{t:"19:00–21:00",k:"Nouis Nouis: Hands-on (Möbel / Sourcing / Content)",c:"nn"}]},{day:"Freitag",b:[{t:"08:00–17:00",k:"Gen-Up (Vollzeit)",c:"gu"},{t:"17:30–18:30",k:"Gym / Sport oder Off",c:"life"},{t:"19:00–20:00",k:"Nouis Nouis: Social Media / Marketing",c:"nn"},{t:"20:00+",k:"Freizeit / Social",c:"life"}]},{day:"Samstag",b:[{t:"09:00–13:00",k:"Nouis Nouis: Hauptblock (Produktion, Fotoshoot, Abholung)",c:"nn"},{t:"13:00–14:00",k:"Blaulicht Finance: Wochenplanung",c:"bf"},{t:"14:00+",k:"Freizeit / Persönliches",c:"life"}]},{day:"Sonntag",b:[{t:"10:00–10:30",k:"Weekly Review (alle Projekte)",c:"review"},{t:"10:30–12:00",k:"Nouis Nouis: Strategie / Content / Finanzen",c:"nn"},{t:"12:00+",k:"Ruhetag / Erholung / Meal Prep",c:"life"}]}];
+const R=[{w:"Woche 1–2",n:"Fundament",tasks:["Business-Modell definieren: Einzelstücke, Auftragsarbeit oder beides?","Preismodell: Material + Arbeitszeit + Marge = Mindestpreis pro Stück","Rollen klären: Wer macht was? (Sean = Kreativ/Marketing, Hieu = Produktion?)","Rechtliches: Über SLT oder eigene GbR? → Steuerberater fragen","Instagram einrichten + erste 9 Posts (Grid-Ästhetik) planen"],d:"Business Canvas, Preisliste, Rollenverteilung, Account live"},{w:"Woche 3–4",n:"Supply chain & Prozess",tasks:["Sourcing systematisieren: Kleinanzeigen, Sperrmüll, Händler, Spenden","Werkstatt/Lager: Wo arbeitet ihr, wo lagert ihr? Kosten?","Workflow: Sourcing → Aufbereitung → Foto → Listing → Verkauf → Lieferung","Erste 3–5 Pieces fertigstellen + professionell fotografieren","Content-Strategie: Vorher/Nachher, Process-Videos, Storytelling"],d:"Sourcing-Liste, dokumentierter Workflow, 5 Produkte fotografiert"},{w:"Woche 5–6",n:"Go-to-market",tasks:["Verkaufskanäle: IG DM, Kleinanzeigen, eigener Shop, lokal?","Pricing live setzen: Erste Stücke listen und bewerben","Content-Maschine: 3–4 Posts/Woche + tägliche Stories starten","Lokale Reichweite: Flyer, Community-Gruppen, Facebook-Gruppen","Erstes Kundenfeedback einholen (auch Freunde/Familie)"],d:"Listings live, Content-Kalender 4 Wochen, mind. 3 Anfragen"},{w:"Woche 7–8",n:"Optimieren & skalieren",tasks:["Review: Was hat sich verkauft, was nicht? Welche Stücke lohnen sich?","Unit Economics: Verdient ihr pro Stück? Zeit vs. Ertrag ehrlich bewerten","Prozesse straffen: Was dauert zu lang? Wo sind Bottlenecks?","Wachstum: Mehr Sourcing? Höhere Preise? Neue Kanäle?","Finanzen aufsetzen: Einnahmen/Ausgaben-Tabelle, Gewinnverteilung"],d:"Erste Finanzbilanz, optimierter Prozess, Go/No-Go Entscheidung"}];
+const P=[{name:"Gen-Up",s:{cash:5,time:2,skill:4,scale:2,fun:3},v:"Halten",note:"Dein Fundament. Zahlt die Rechnungen, baut Skills auf, gibt Zugang zu echten Kunden und Kampagnen."},{name:"Blaulicht Finance",s:{cash:4,time:5,skill:3,scale:3,fun:3},v:"Halten",note:"500€/Monat für 2–3h/Woche = mit Abstand bester ROI aller Projekte."},{name:"Nouis Nouis",s:{cash:2,time:2,skill:4,scale:3,fun:5},v:"Aufbauen",note:"Hohes Potenzial, noch kein Cashflow. Nächste 8 Wochen entscheiden."},{name:"SHIFTY",s:{cash:1,time:1,skill:3,scale:4,fun:4},v:"Pausiert",note:"Lager da (38 Pants, 120 Socken, 40 Shorts), Brand existiert. Keine Zeit, kein Budget. Bewusst pausiert."},{name:"KI-Consulting",s:{cash:1,time:1,skill:3,scale:4,fun:3},v:"Warten",note:"Gute Idee, keine freie Stunde. Frühestens Q3 2026."},{name:"SM Agentur",s:{cash:1,time:1,skill:3,scale:3,fun:3},v:"Warten",note:"Erst formalisieren wenn 2–3 Kunden organisch kommen."}];
+const WT2={cash:3,time:2,skill:1.5,scale:1,fun:1},mxS=Object.values(WT2).reduce((a,b)=>a+b,0)*5;
+let tD=R.map(r=>r.tasks.map(()=>false)),oP=0,oPr=null;
+
+function go(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('p-'+id).classList.add('active');document.querySelectorAll('.sidebar-nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelector('.main').scrollTop=0}
+
+function rW(){let h='<thead><tr><th style="width:120px">Zeit</th><th>Aufgabe</th><th style="width:80px">Typ</th></tr></thead><tbody>';W.forEach(d=>{h+='<tr class="day-divider"><td colspan="3">'+d.day+'</td></tr>';d.b.forEach(b=>{h+='<tr><td class="time-cell">'+b.t+'</td><td>'+b.k+'</td><td><span class="badge badge-'+b.c+'">'+b.c.toUpperCase()+'</span></td></tr>'})});h+='</tbody>';document.getElementById('wt').innerHTML=h}
+
+function gP(i){return Math.round(tD[i].filter(Boolean).length/tD[i].length*100)}
+function gTP(){const a=tD.flat();return Math.round(a.filter(Boolean).length/a.length*100)}
+
+function rR(){let pr='';R.forEach((_,i)=>{pr+='<div style="text-align:center"><div class="progress-bar"><div class="progress-fill" style="width:'+gP(i)+'%"></div></div><div class="progress-label">'+R[i].w+'</div></div>'});document.getElementById('pr').innerHTML=pr;
+let h='';R.forEach((r,ri)=>{const io=oP===ri;h+='<div class="phase-card"><div class="phase-head'+(io?' active':'')+'" onclick="tP('+ri+')"><div class="phase-left"><div class="phase-num">'+(ri+1)+'</div><div><div class="phase-week">'+r.w+'</div><div class="phase-title">'+r.n+'</div></div></div><div class="phase-right"><span class="phase-pct">'+gP(ri)+'%</span><span class="phase-arrow">▾</span></div></div>';
+h+='<div class="phase-body'+(io?' open':'')+'">';r.tasks.forEach((t,ti)=>{const d=tD[ri][ti];h+='<div class="task" onclick="tT('+ri+','+ti+')"><div class="task-box'+(d?' done':'')+'"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6L5 9L10 3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><span class="task-text'+(d?' done':'')+'">'+t+'</span></div>'});
+h+='<div class="deliverable"><strong>Deliverable</strong>'+r.d+'</div></div></div>'});document.getElementById('ph').innerHTML=h;
+const e1=document.getElementById('ov-rm'),e2=document.getElementById('ov-rv'),tp=gTP();if(e1)e1.style.width=tp+'%';if(e2)e2.textContent=tp+'%'}
+function tP(i){oP=oP===i?-1:i;rR()}
+function tT(ri,ti){tD[ri][ti]=!tD[ri][ti];rR()}
+
+function rM(){const cK=[{k:'cash',l:'Cash',w:'3x'},{k:'time',l:'Zeit',w:'2x'},{k:'skill',l:'Skill',w:'1.5x'},{k:'scale',l:'Skala',w:'1x'},{k:'fun',l:'Spaß',w:'1x'}];let h='';
+P.forEach((p,pi)=>{const sc=Object.entries(p.s).reduce((s,[k,v])=>s+v*WT2[k],0),pct=Math.round(sc/mxS*100),io=oPr===pi,vc=p.v.toLowerCase().replace('ü','u');
+h+='<div class="project" onclick="tPr('+pi+')"><div class="project-head"><div class="project-left"><span class="project-name">'+p.name+'</span><span class="badge badge-'+vc+'">'+p.v+'</span></div><span class="project-score">'+pct+'%</span></div><div class="project-bar"><div class="project-bar-fill" style="width:'+pct+'%"></div></div>';
+h+='<div class="project-detail'+(io?' open':'')+'"><div class="criteria-grid">';cK.forEach(c=>{h+='<div><div class="criteria-name">'+c.l+' ('+c.w+')</div><div class="dots">';for(let i=0;i<5;i++)h+='<div class="dot'+(i<p.s[c.k]?' on':'')+'"></div>';h+='</div></div>'});
+h+='</div><div class="project-note">'+p.note+'</div></div></div>'});document.getElementById('pl').innerHTML=h}
+function tPr(i){oPr=oPr===i?null:i;rM()}
+
+function calc(){const e=+document.getElementById('sl-e').value,t=+document.getElementById('sl-t').value,m=+document.getElementById('sl-m').value,h=+document.getElementById('sl-h').value,inc=2900,rem=inc-e-t-m-h,neg=rem<0;
+document.getElementById('sv-e').textContent=e.toLocaleString('de-DE')+'€';document.getElementById('sv-t').textContent=t.toLocaleString('de-DE')+'€';document.getElementById('sv-m').textContent=m.toLocaleString('de-DE')+'€';document.getElementById('sv-h').textContent=h.toLocaleString('de-DE')+'€';
+document.getElementById('fr').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-weight:700">Frei verfügbar</span><span style="font-family:var(--mono);font-size:20px;font-weight:700;color:'+(neg?'var(--red)':'var(--green)')+'">'+rem.toLocaleString('de-DE')+'€</span></div>'+(neg?'<div style="color:var(--red);font-size:12px;margin-top:4px;font-weight:600">Budget überschritten!</div>':'');
+let b='<div style="display:flex;height:10px;gap:2px;margin-bottom:6px"><div style="width:'+(e/inc*100)+'%;background:var(--fg)"></div><div style="width:'+(t/inc*100)+'%;background:var(--green)"></div><div style="width:'+(m/inc*100)+'%;background:var(--blue)"></div><div style="width:'+(h/inc*100)+'%;background:var(--amber)"></div>';if(rem>0)b+='<div style="width:'+(rem/inc*100)+'%;background:var(--border)"></div>';b+='</div>';
+b+='<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--fg2)"><span><span style="display:inline-block;width:8px;height:8px;background:var(--fg);margin-right:4px"></span>Ausgaben '+Math.round(e/inc*100)+'%</span><span><span style="display:inline-block;width:8px;height:8px;background:var(--green);margin-right:4px"></span>ETF '+Math.round(t/inc*100)+'%</span><span><span style="display:inline-block;width:8px;height:8px;background:var(--blue);margin-right:4px"></span>Notgr. '+Math.round(m/inc*100)+'%</span><span><span style="display:inline-block;width:8px;height:8px;background:var(--amber);margin-right:4px"></span>Thai '+Math.round(h/inc*100)+'%</span>';if(rem>0)b+='<span><span style="display:inline-block;width:8px;height:8px;background:var(--border);margin-right:4px"></span>Frei '+Math.round(rem/inc*100)+'%</span>';b+='</div>';
+document.getElementById('fb').innerHTML=b;
+const eM=m>0?Math.ceil((5000-2300)/m):'-',tM=h>0?Math.ceil(2000/h):'-',p1=Math.round((7171+t*12)*1.08),p3=Math.round((7171+t*36)*Math.pow(1.08,3)),p5=Math.round((7171+t*60)*Math.pow(1.08,5));
+let fp='<div class="fin-row"><span class="fin-label">Notgroschen voll in</span><span class="fin-val">'+(eM==='-'?'—':eM+' Mon.')+'</span></div>';
+fp+='<div class="fin-row"><span class="fin-label">Thailand-Budget in</span><span class="fin-val">'+(tM==='-'?'—':tM+' Mon.')+'</span></div>';
+fp+='<div class="fin-row"><span class="fin-label">Portfolio 1 Jahr</span><span class="fin-val">'+p1.toLocaleString('de-DE')+'€</span></div>';
+fp+='<div class="fin-row"><span class="fin-label">Portfolio 3 Jahre</span><span class="fin-val">'+p3.toLocaleString('de-DE')+'€</span></div>';
+fp+='<div class="fin-row"><span class="fin-label">Portfolio 5 Jahre</span><span class="fin-val fin-green">'+p5.toLocaleString('de-DE')+'€</span></div>';
+fp+='<div style="font-size:11px;color:var(--fg3);margin-top:8px">Annahme: 8% p.a. (hist. S&P 500 Ø)</div>';
+document.getElementById('fp').innerHTML=fp}
+
+rW();rR();rM();calc();
+</script>
+</body>
+</html>
